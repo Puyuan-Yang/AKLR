@@ -1,0 +1,6 @@
+policy:
+  allow_implicit_invocation: false
+interface:
+  display_name: "Babysit AKLR PR"
+  short_description: "Follow an AKLR pull request until its required checks pass"
+  default_prompt: "Use $aklr:babysit-pr to follow this pull request until its checks pass."

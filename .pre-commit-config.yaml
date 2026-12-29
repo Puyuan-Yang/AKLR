@@ -23,6 +23,8 @@ repos:
     hooks:
       - id: ruff-check
         args: ["--fix"]
+        # the kernel optimization book keeps to its own CONTRIBUTING.md, not to docs/code_style.md
+        exclude: ^harness/(knowledge/kernel-optimization-book|tests/kernel_optimization_book)/
       - id: ruff-format
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.10.0.1
@@ -46,6 +48,22 @@ repos:
         entry: python3 scripts/lint/check_license_header.py
         language: system
         types: [python]
+      # Checks the whole book, not only the changed pages: an edit can break another page's link or section number.
+      # Runs only when the book changed; a commit that only deletes pages is caught by CI's --all-files run.
+      - id: kernel-optimization-book
+        name: lint the kernel optimization book
+        entry: env PYTHONPATH=harness/knowledge/kernel-optimization-book/maintenance python -m book_lint --errors-only
+        language: python
+        additional_dependencies: [pyyaml==6.0.3]
+        files: ^harness/knowledge/kernel-optimization-book/
+        pass_filenames: false
+      - id: kernel-optimization-book-indexes
+        name: check the generated indexes and sources of the kernel optimization book
+        entry: env PYTHONPATH=harness/knowledge/kernel-optimization-book/maintenance python -m book_index --check
+        language: python
+        additional_dependencies: [pyyaml==6.0.3]
+        files: ^harness/knowledge/kernel-optimization-book/
+        pass_filenames: false
       - id: plugin-layout
         name: the directories under aklr/plugins are laid out by the rules
         entry: python3 scripts/lint/check_plugin_layout.py
